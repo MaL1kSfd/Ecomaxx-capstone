@@ -1,5 +1,19 @@
 function ecomaxx_game()
 
+    % Project paths
+
+    projectPath = fileparts(mfilename('fullpath'));
+    addpath(fullfile(projectPath, 'locations'));
+
+    % Location Initialization
+    
+    locations = ecomaxx_locations();
+    currentLocation = 'apartment';
+    activeMap = locations.(currentLocation);
+    % DEBUGGING disp(activeMap);
+    [mapHeight, mapWidth] = size(activeMap.floorMap);
+    
+
     playerState = struct('x', 5, 'y', 5, 'speed', 1);
 
     % Graphics 
@@ -11,27 +25,23 @@ function ecomaxx_game()
     disableDefaultInteractivity(mainAx);
     
     axis(mainAx, "equal");
-    axis(mainAx, [0 16 0 12]);
+    axis(mainAx, [0 mapWidth 0 mapHeight]);
     % axis(mainAx, "off");
+    
+    % Render floorMap
 
-    worldMap = [
-        
-        2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2;
-        2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2;
-        2 1 1 1 2 2 2 1 1 1 1 1 1 1 1 2;
-        2 1 1 1 2 1 1 1 1 2 2 2 1 1 1 2;
-        2 1 1 1 2 1 1 1 1 2 1 1 1 1 1 2;
-        2 1 1 1 2 1 1 1 1 2 1 1 1 1 1 2;
-        2 1 1 1 2 1 1 1 1 2 1 1 1 1 1 2;
-        2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2;
-        2 1 1 1 2 2 2 2 1 1 1 2 2 2 2 2;
-        2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2;
-        2 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2;
-        2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2;
-        
-        ];
+    imagesc(mainAx, ...
+        activeMap.floorMap, ...
+        XData = [0.5 mapWidth - 0.5], ...
+        YData = [0.5 mapHeight - 0.5]);
 
-    imagesc(mainAx, worldMap, XData = [0.5 15.5], YData = [0.5 11.5]);
+    % Render objectMap
+
+    imagesc(mainAx, ...
+        activeMap.objectMap, ...
+        XData = [0.5 mapWidth - 0.5], ...
+        YData = [0.5 mapHeight - 0.5], ...
+        AlphaData = activeMap.objectMap  ~= 0);
 
     player = rectangle(mainAx, Position=[playerState.x,playerState.y,1,1], ...
                                FaceColor=[0.85 0.33 0.1], ...

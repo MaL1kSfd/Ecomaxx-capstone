@@ -1,14 +1,15 @@
 function apartment = ecomaxx_apartment()
+    
     % Tilemap dimensions
-    mapHeight = 24;
     mapWidth = 18;
+    mapHeight = 24;
     
     % Tilemap Layers
-    floorMap = zeros(mapHeight, mapWidth);
-    objectMap = zeros(mapHeight, mapWidth);
-    collisionMap = false(mapHeight, mapWidth);
-    interactionMap = zeros(mapHeight, mapWidth);
-    roomMap = zeros(mapHeight, mapWidth);
+    apartment.floorMap = zeros(mapHeight, mapWidth);
+    apartment.objectMap = zeros(mapHeight, mapWidth);
+    apartment.collisionMap = false(mapHeight, mapWidth);
+    apartment.interactionMap = zeros(mapHeight, mapWidth);
+    apartment.roomMap = zeros(mapHeight, mapWidth);
 
     apartment.name = "Apartment";
 
