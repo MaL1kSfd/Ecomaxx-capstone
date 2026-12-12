@@ -9,7 +9,6 @@ function apartment = ecomaxx_apartment()
     apartment.objectMap = zeros(mapHeight, mapWidth);
     apartment.collisionMap = false(mapHeight, mapWidth);
     apartment.interactionMap = zeros(mapHeight, mapWidth);
-    apartment.roomMap = zeros(mapHeight, mapWidth);
 
     apartment.name = "Apartment";
 

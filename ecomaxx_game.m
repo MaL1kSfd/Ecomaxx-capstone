@@ -14,11 +14,11 @@ function ecomaxx_game()
     [mapHeight, mapWidth] = size(activeMap.floorMap);
     
 
-    playerState = struct('x', 5, 'y', 5, 'speed', 1);
+    playerState = struct('row', 5, 'col', 5, 'speed', 1);
 
     % Graphics 
 
-    gameWindow = figure(Name = "Ecomaxx|Prototype", KeyPressFcn=@onKeyPress);
+    gameWindow = figure(Name = "Ecomaxx|Prototype");
     
     mainAx = axes(Parent=gameWindow);
     hold(mainAx, 'on');
@@ -26,6 +26,7 @@ function ecomaxx_game()
     
     axis(mainAx, "equal");
     axis(mainAx, [0 mapWidth 0 mapHeight]);
+    mainAx.YDir = "reverse";
     % axis(mainAx, "off");
     
     % Render floorMap
@@ -43,25 +44,25 @@ function ecomaxx_game()
         YData = [0.5 mapHeight - 0.5], ...
         AlphaData = activeMap.objectMap  ~= 0);
 
-    player = rectangle(mainAx, Position=[playerState.x,playerState.y,1,1], ...
-                               FaceColor=[0.85 0.33 0.1], ...
-                               EdgeColor='black');
+    player = rectangle(mainAx, ...
+        Position = playerPosition(), ...
+        FaceColor=[0.85 0.33 0.1], ...
+        EdgeColor='black');
         
-
     % Player Input 
+    gameWindow.KeyPressFcn = @onKeyPress;
 
     function onKeyPress(~, keyPress)
-        switch keyPress.Key
-            case {'d', 'rightarrow'}
-                playerState.x = playerState.x + playerState.speed;
-            case {'a', 'leftarrow'}
-                playerState.x = playerState.x - playerState.speed;
-            case {'w', 'uparrow'}
-                playerState.y = playerState.y + playerState.speed;
-            case {'s', 'downarrow'}
-                playerState.y = playerState.y - playerState.speed;
+        [nextState, moved] = ecomaxx_playerMovement(playerState, keyPress.Key,activeMap.collisionMap);
+        if moved
+            playerState = nextState;
+            player.Position = playerPosition;
         end
-        player.Position(1:2) = [playerState.x, playerState.y]; 
+        player.Position(1:2) = [playerState.col, playerState.row]; 
+    end
+    
+    function position = playerPosition()
+        position = [playerState.col - 1, playerState.row - 1, 1, 1];
     end
 
-end
+end 
