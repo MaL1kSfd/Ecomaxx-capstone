@@ -7,14 +7,15 @@ function ecomaxx_game()
 
     % Location Initialization
     
-    locations = ecomaxx_locations();
+    [locations, spawns] = ecomaxx_locations();
     currentLocation = 'apartment';
     activeMap = locations.(currentLocation);
     % DEBUGGING disp(activeMap);
     [mapHeight, mapWidth] = size(activeMap.floorMap);
     
 
-    playerState = struct('row', 5, 'col', 5, 'speed', 1);
+    playerState = spawns.(currentLocation);
+    playerState.speed = 1;
 
     % Graphics 
 
@@ -29,20 +30,7 @@ function ecomaxx_game()
     mainAx.YDir = "reverse";
     % axis(mainAx, "off");
     
-    % Render floorMap
-
-    imagesc(mainAx, ...
-        activeMap.floorMap, ...
-        XData = [0.5 mapWidth - 0.5], ...
-        YData = [0.5 mapHeight - 0.5]);
-
-    % Render objectMap
-
-    imagesc(mainAx, ...
-        activeMap.objectMap, ...
-        XData = [0.5 mapWidth - 0.5], ...
-        YData = [0.5 mapHeight - 0.5], ...
-        AlphaData = activeMap.objectMap  ~= 0);
+    ecomaxx_render_map(mainAx, activeMap);
 
     player = rectangle(mainAx, ...
         Position = playerPosition(), ...
