@@ -23,7 +23,7 @@ function test_ecomaxx_playerMovement()
         blockedMap(target.row, target.col) = true;
         for alias = 1:2
             key = directions{k, alias};
-            [actual, moved] = ecomaxx_move_player(start, key, map);
+            [actual, moved] = ecomaxx_playerMovement(start, key, map);
             assert(moved && isequal(actual, target));
             assertRejected(start, key, blockedMap);
         end
@@ -41,6 +41,6 @@ function test_ecomaxx_playerMovement()
 end
 
 function assertRejected(start, key, map)
-    [actual, moved] = ecomaxx_move_player(start, key, map);
+    [actual, moved] = ecomaxx_playerMovement(start, key, map);
     assert(~moved && isequal(actual, start));
 end
