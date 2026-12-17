@@ -30,27 +30,70 @@ function ecomaxx_game()
     mainAx.YDir = "reverse";
     % axis(mainAx, "off");
     
-    ecomaxx_render_map(mainAx, activeMap);
+    overlays = ecomaxx_render_map(mainAx, activeMap);
 
     player = rectangle(mainAx, ...
         Position = playerPosition(), ...
         FaceColor=[0.85 0.33 0.1], ...
         EdgeColor='black');
         
+
+    if ~isempty(overlays.foreground)
+        children = mainAx.Children;
+        mainAx.Children = [overlays.foreground; children(children ~= overlays.foreground)];
+    end
+
     % Player Input 
     gameWindow.KeyPressFcn = @onKeyPress;
 
-    function onKeyPress(~, keyPress)
-        [nextState, moved] = ecomaxx_playerMovement(playerState, keyPress.Key,activeMap.collisionMap);
+    function onKeyPress(window, keyPress)
+        if isappdata(window, 'EcomaxxDialogOpen')
+            return
+        end
+        if strcmp(keyPress.Key, 'e')
+            nearby = ecomaxx_nearby_interactions(activeMap.interactionMap, ...
+                playerState.row, playerState.col);
+            if ~isempty(nearby)
+                cleanup = onCleanup(@() restoreInput(window));
+                setappdata(window, 'EcomaxxDialogOpen', true);
+                ecomaxx_interact(nearby);
+            end
+            return
+        end
+
+        modes = {'f1', 'f2', 'f3', 'f4'};
+        mode = find(strcmp(keyPress.Key, modes), 1);
+        if ~isempty(mode)
+            visibility = {'off', 'on'};
+            overlays.grid.Visible = visibility{1 + (mode == 2)};
+            overlays.collision.Visible = visibility{1 + (mode == 3)};
+            overlays.interaction.Visible = visibility{1 + (mode == 4)};
+            return
+        end
+        [nextState, moved] = ecomaxx_playerMovement(playerState, keyPress.Key, activeMap.collisionMap);
         if moved
             playerState = nextState;
-            player.Position = playerPosition;
+            player.Position = playerPosition();
         end
-        player.Position(1:2) = [playerState.col, playerState.row]; 
     end
-    
+
     function position = playerPosition()
         position = [playerState.col - 1, playerState.row - 1, 1, 1];
     end
 
-end 
+end
+
+function restoreInput(window)
+    if isgraphics(window)
+        % Drain queued keys while locked, even if the dialog raised an error.
+        unlock = onCleanup(@() releaseDialogLock(window));
+        figure(window);
+        drawnow
+    end
+end
+
+function releaseDialogLock(window)
+    if isgraphics(window) && isappdata(window, 'EcomaxxDialogOpen')
+        rmappdata(window, 'EcomaxxDialogOpen');
+    end
+end
